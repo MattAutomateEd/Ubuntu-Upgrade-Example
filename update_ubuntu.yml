@@ -1,0 +1,41 @@
+---
+- name: Run update_ubuntu.yml
+  hosts: ubuntu
+  gather_facts: false
+
+  tasks:
+    - name: Patch Ubuntu OS
+      ansible.builtin.include_role:
+        name: ubuntu_patch_os
+
+    - name: Get current Ubuntu version
+      ansible.builtin.shell:
+        cmd: |
+          set -o pipefail
+          lsb_release -a | grep -i release | awk '{print $2}'
+        executable: /bin/bash
+      register: ubuntu_release_version
+      changed_when: false
+
+    - name: "Upgrade Ubuntu Release to {{ ubuntu_release_upgrade_expected_version }}"
+      ansible.builtin.include_role:
+        name: ubuntu_release_upgrade
+      vars:
+        ubuntu_release_upgrade_expected_version: 22.04
+      when: ubuntu_release_version.stdout | float < ubuntu_release_upgrade_expected_version | float
+
+    - name: Get current Ubuntu version
+      ansible.builtin.shell:
+        cmd: |
+          set -o pipefail
+          lsb_release -a | grep -i release | awk '{print $2}'
+        executable: /bin/bash
+      register: ubuntu_release_version
+      changed_when: false
+
+    - name: "Upgrade Ubuntu Release to {{ ubuntu_release_upgrade_expected_version }}"
+      ansible.builtin.include_role:
+        name: ubuntu_release_upgrade
+      vars:
+        ubuntu_release_upgrade_expected_version: 24.04
+      when: ubuntu_release_version.stdout | float < ubuntu_release_upgrade_expected_version | float

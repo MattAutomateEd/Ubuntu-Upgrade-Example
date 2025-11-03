@@ -1,0 +1,53 @@
+---
+- name: Make dpkg keep existing conffiles for this run
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/99-keep-old-conffiles
+    mode: '0644'
+    content: |
+      Dpkg::Options {
+        "--force-confdef";
+        "--force-confold";
+      };
+
+- name: "Upgrade Ubuntu to next release - version {{ ubuntu_release_upgrade_expected_version }}"
+  ansible.builtin.shell: >
+    do-release-upgrade -f DistUpgradeViewNonInteractive >> /var/log/ansible.log 2>&1
+  retries: 5
+  delay: 2
+  register: ubuntu_release_upgrade_upgrade
+  changed_when: ubuntu_release_upgrade_upgrade.rc == 0
+
+- name: Transfer correct conf files
+  ansible.builtin.include_tasks:
+    file: files.yml
+  when: ubuntu_release_upgrade_expected_version|float == 24.04|float
+
+- name: Remove /etc/apt/apt.conf.d/99-keep-old-conffiles
+  ansible.builtin.file:
+    path: /etc/apt/apt.conf.d/99-keep-old-conffiles
+    state: absent
+
+- name: Get current Ubuntu version
+  ansible.builtin.shell:
+    cmd: |
+      set -o pipefail
+      lsb_release -a | grep -i release | awk '{print $2}'
+    executable: /bin/bash
+  register: ubuntu_release_upgrade_ubuntu_version
+  changed_when: false
+
+- name: "Fail if version doesn't match {{ ubuntu_release_upgrade_expected_version }}"
+  ansible.builtin.fail:
+    msg: "The current version is {{ ubuntu_release_upgrade_ubuntu_version.stdout }} and was expecting version {{ ubuntu_release_upgrade_expected_version }}"
+  when: ubuntu_release_upgrade_expected_version|float != ubuntu_release_upgrade_ubuntu_version.stdout|float
+
+- name: Check if a reboot is needed on servers
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+    get_checksum: false
+  register: ubuntu_release_upgrade_reboot_required_file
+
+- name: Reboot (if required)
+  ansible.builtin.reboot:
+    reboot_timeout: 1800
+  when: ubuntu_release_upgrade_reboot_required_file.stat.exists

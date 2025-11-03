@@ -1,0 +1,64 @@
+---
+- name: Transfer /etc/pam.d/su
+  ansible.builtin.copy:
+    src: 24.04/pam_su
+    dest: /etc/pam.d/su
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Transfer /etc/pam.d/sudo
+  ansible.builtin.copy:
+    src: 24.04/pam_sudo
+    dest: /etc/pam.d/sudo
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Transfer /etc/apparmor.d/abstractions/authentication
+  ansible.builtin.copy:
+    src: 24.04/apparmor_authentication
+    dest: /etc/apparmor.d/abstractions/authentication
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Transfer /etc/apparmor.d/abstractions/nameservice
+  ansible.builtin.copy:
+    src: 24.04/apparmor_nameservice
+    dest: /etc/apparmor.d/abstractions/nameservice
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Transfer /etc/manpath.config
+  ansible.builtin.copy:
+    src: 24.04/manpath.config
+    dest: /etc/manpath.config
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Transfer /etc/manpath.config
+  ansible.builtin.copy:
+    src: 24.04/manpath.config
+    dest: /etc/manpath.config
+    owner: root
+    group: root
+    mode: '0644'
+
+# - name: Transfer  /etc/idmapd.conf
+#   ansible.builtin.copy:
+#     src: 24.04/idmapd.conf
+#     dest:  /etc/idmapd.conf
+#     owner: root
+#     group: root
+#     mode: '0644'
+
+- name: Transfer  /etc/default/grub
+  ansible.builtin.copy:
+    src: 24.04/default_grub
+    dest:  /etc/default/grub
+    owner: root
+    group: root
+    mode: '0644'
